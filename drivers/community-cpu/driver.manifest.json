@@ -1,0 +1,6 @@
+{"@compute_driver":{"schema":"kuhul.compute.driver.manifest/1","id":"community.cpu","version":"0.1.0","backend":"cpu_reference","transport":"in_process",
+"capabilities":["discover","capabilities","buffer_allocate","kernel_dispatch","synchronize","buffer_download","buffer_release","verify","receipt"],
+"types":["f32","i32","u32","number"],"kernel_formats":["native-wcr","triangle-score-cpu"],"operations":["add","mul","reduce","accumulate","triangle_score"],
+"kernel_ref":"../../src/lib/compute/triangleScoreCpu.js","scoring_ref":"../../src/lib/intelligence/wcr.js",
+"limits":{"max_batch":"discover_at_runtime"},"fallback":"explicit","authority":"registered_capabilities",
+"certification":{"status":"AVAILABLE","verified_tuples":[]}}}
