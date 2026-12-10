@@ -1,0 +1,13 @@
+{
+  "schema": "kuhul.language.distribution/1",
+  "source": "KNUMATIC grammar/ (authoritative)",
+  "note": "digest-pinned snapshot so @kuhul/ts consumes language contracts without a conflicting copy; regenerate ONLY from authoritative source",
+  "files": {
+    "rule-jsonl.parser.ebnf": "sha256:4cc3015607ee481d1ea2e9b025d7fbd9da27b73e6c5106dcee8cd1c47d6bebfb",
+    "rule-jsonl.compiler.ebnf": "sha256:ef0bcb3fe463ea96be91221b3bfdf2908418fdb04db3995bb25668e7261cb0fc",
+    "rule-jsonl.generator.ebnf": "sha256:414d5a98f0f44e8bea65dc9f065998379e80c7c4fd70e20f830cb6ff4847d940",
+    "key-grammar-json.runtime.v4.ebnf": "sha256:dbba821e7547aff3256cca5ccbfc0b633a9726ac9f11da317d4f007375a78f12",
+    "kuhul-daemon.model-edit.parser.ebnf": "sha256:c8dba43aa108578f32e09b4918c018bd5bdfc7ef64d537e1ec02e41e4f89ba8f",
+    "kuhul-daemon.model-edit.compiler.ebnf": "sha256:b0cff73efbc0e51dd4707e41ede2967c31164b42a321ecfe77d5f7fae849d82e"
+  }
+}
