@@ -1,0 +1,48 @@
+{
+  "kind": "kuhul.tssl.lowering-manifest.v1",
+  "source_dir": "tssl/examples",
+  "wgsl_dir": "tssl/generated/wgsl",
+  "hlsl_dir": "tssl/generated/hlsl",
+  "shaders": [
+    {
+      "source": "tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_compute",
+      "stage": "compute",
+      "phase": 0.401,
+      "wgsl": "tssl/generated/wgsl/pi-phase-pi_phase_compute.wgsl",
+      "hlsl": "tssl/generated/hlsl/pi-phase-pi_phase_compute.hlsl",
+      "glsl": "tssl/generated/glsl/pi-phase-pi_phase_compute.frag",
+      "status": "ok"
+    },
+    {
+      "source": "tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_vertex",
+      "stage": "vertex",
+      "phase": 0.351,
+      "wgsl": "tssl/generated/wgsl/pi-phase-pi_phase_vertex.wgsl",
+      "hlsl": "tssl/generated/hlsl/pi-phase-pi_phase_vertex.hlsl",
+      "glsl": "tssl/generated/glsl/pi-phase-pi_phase_vertex.vert",
+      "status": "ok"
+    },
+    {
+      "source": "tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_fragment",
+      "stage": "fragment",
+      "phase": 0.501,
+      "wgsl": "tssl/generated/wgsl/pi-phase-pi_phase_fragment.wgsl",
+      "hlsl": "tssl/generated/hlsl/pi-phase-pi_phase_fragment.hlsl",
+      "glsl": "tssl/generated/glsl/pi-phase-pi_phase_fragment.frag",
+      "status": "ok"
+    },
+    {
+      "source": "tssl/examples/triangle-score.tssl.json",
+      "shader": "score_triangle",
+      "stage": "compute",
+      "phase": 3,
+      "wgsl": "tssl/generated/wgsl/triangle-score-score_triangle.wgsl",
+      "hlsl": "tssl/generated/hlsl/triangle-score-score_triangle.hlsl",
+      "glsl": "tssl/generated/glsl/triangle-score-score_triangle.frag",
+      "status": "ok"
+    }
+  ]
+}

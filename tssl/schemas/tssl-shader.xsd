@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:kuhul:tssl:shader:v1"
+           xmlns="urn:kuhul:tssl:shader:v1"
+           elementFormDefault="qualified">
+  <xs:element name="program">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="targetBackends" type="backendList"/>
+        <xs:element name="shader" type="shader" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="language" type="xs:string" fixed="tssl" use="required"/>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="backendList">
+    <xs:sequence>
+      <xs:element name="backend" type="backend" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="backend">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="wgpu"/>
+      <xs:enumeration value="webgl2"/>
+      <xs:enumeration value="d3d11"/>
+      <xs:enumeration value="d3d12"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="shader">
+    <xs:sequence>
+      <xs:element name="uniform" type="typedField" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="input" type="bufferField" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="output" type="bufferField" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="kernel" type="xs:string"/>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="stage" type="stage" use="required"/>
+    <xs:attribute name="phase" type="xs:decimal" use="required"/>
+    <xs:attribute name="workgroup" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="typedField">
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="type" type="gpuType" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="bufferField">
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="type" type="gpuType" use="required"/>
+    <xs:attribute name="access" type="access"/>
+  </xs:complexType>
+
+  <xs:simpleType name="stage">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="vertex"/>
+      <xs:enumeration value="fragment"/>
+      <xs:enumeration value="compute"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="access">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="read"/>
+      <xs:enumeration value="read_write"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="gpuType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="f32"/>
+      <xs:enumeration value="i32"/>
+      <xs:enumeration value="u32"/>
+      <xs:enumeration value="vec2&lt;f32&gt;"/>
+      <xs:enumeration value="vec3&lt;f32&gt;"/>
+      <xs:enumeration value="vec4&lt;f32&gt;"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

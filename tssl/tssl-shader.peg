@@ -1,0 +1,65 @@
+Program
+  = _ "{" _ Language _ Version _ TargetBackends _ Shaders _ "}" _
+
+Language
+  = "\"language\"" _ ":" _ "\"tssl\"" _ ","?
+
+Version
+  = "\"version\"" _ ":" _ String _ ","?
+
+TargetBackends
+  = "\"targetBackends\"" _ ":" _ "[" _ Backend (_ "," _ Backend)* _ "]" _ ","?
+
+Backend
+  = "\"wgpu\"" / "\"webgl2\"" / "\"d3d11\"" / "\"d3d12\""
+
+Shaders
+  = "\"shaders\"" _ ":" _ "{" _ Shader (_ "," _ Shader)* _ "}"
+
+Shader
+  = String _ ":" _ "{" _ Stage _ Phase _ Workgroup? Uniforms? Inputs? Outputs? Kernel _ "}"
+
+Stage
+  = "\"stage\"" _ ":" _ ("\"vertex\"" / "\"fragment\"" / "\"compute\"") _ ","?
+
+Phase
+  = "\"phase\"" _ ":" _ Number _ ","?
+
+Workgroup
+  = "\"workgroup\"" _ ":" _ "[" _ Integer _ "," _ Integer _ "," _ Integer _ "]" _ ","?
+
+Uniforms
+  = "\"uniforms\"" _ ":" _ Object _ ","?
+
+Inputs
+  = "\"inputs\"" _ ":" _ Object _ ","?
+
+Outputs
+  = "\"outputs\"" _ ":" _ Object _ ","?
+
+Kernel
+  = "\"kernel\"" _ ":" _ String _ ","?
+
+Object
+  = "{" _ (Member (_ "," _ Member)*)? _ "}"
+
+Member
+  = String _ ":" _ Value
+
+Value
+  = Object / Array / String / Number / "true" / "false" / "null"
+
+Array
+  = "[" _ (Value (_ "," _ Value)*)? _ "]"
+
+String
+  = "\"" ("\\" . / !"\"" .)* "\""
+
+Number
+  = "-"? [0-9]+ ("." [0-9]+)?
+
+Integer
+  = [0-9]+
+
+_ "whitespace"
+  = [ \t\r\n]*

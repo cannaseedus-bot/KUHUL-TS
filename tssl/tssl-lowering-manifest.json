@@ -1,0 +1,35 @@
+{
+  "kind": "kuhul.tssl.lowering-manifest.v1",
+  "source_dir": "build/shaders/tssl/examples",
+  "wgsl_dir": "build/shaders/wgsl/tssl",
+  "hlsl_dir": "build/shaders/hlsl/tssl",
+  "shaders": [
+    {
+      "source": "build/shaders/tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_compute",
+      "stage": "compute",
+      "phase": 0.401,
+      "wgsl": "build/shaders/wgsl/tssl/pi-phase-pi_phase_compute.wgsl",
+      "hlsl": "build/shaders/hlsl/tssl/pi-phase-pi_phase_compute.hlsl",
+      "status": "ok"
+    },
+    {
+      "source": "build/shaders/tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_vertex",
+      "stage": "vertex",
+      "phase": 0.351,
+      "wgsl": "build/shaders/wgsl/tssl/pi-phase-pi_phase_vertex.wgsl",
+      "hlsl": "build/shaders/hlsl/tssl/pi-phase-pi_phase_vertex.hlsl",
+      "status": "ok"
+    },
+    {
+      "source": "build/shaders/tssl/examples/pi-phase.tssl.json",
+      "shader": "pi_phase_fragment",
+      "stage": "fragment",
+      "phase": 0.501,
+      "wgsl": "build/shaders/wgsl/tssl/pi-phase-pi_phase_fragment.wgsl",
+      "hlsl": "build/shaders/hlsl/tssl/pi-phase-pi_phase_fragment.hlsl",
+      "status": "ok"
+    }
+  ]
+}

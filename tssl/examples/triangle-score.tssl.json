@@ -1,0 +1,22 @@
+{
+  "language": "tssl",
+  "version": "1.0",
+  "targetBackends": ["wgpu", "webgl2", "d3d11", "d3d12"],
+  "shaders": {
+    "score_triangle": {
+      "stage": "compute",
+      "phase": 3,
+      "workgroup": [256, 1, 1],
+      "uniforms": { "n_rows": "u32", "dim": "u32", "alpha": "f32", "beta": "f32", "gamma": "f32", "pad0": "f32", "pad1": "f32", "pad2": "f32" },
+      "inputs": {
+        "q_triangle": { "type": "f32", "access": "read" },
+        "patterns": { "type": "f32", "access": "read" },
+        "categories": { "type": "f32", "access": "read" },
+        "templates": { "type": "f32", "access": "read" },
+        "priors": { "type": "f32", "access": "read" }
+      },
+      "outputs": { "phase_scores": { "type": "f32", "access": "read_write" } },
+      "kernel": "let row: u32 = global_id.x;\nif (row >= params.n_rows) { return; }\nvar p: f32 = 0.0;\nvar c: f32 = 0.0;\nvar t: f32 = 0.0;\nlet base: u32 = row * params.dim;\nfor (var d: u32 = 0u; d < params.dim; d++) {\n  p += q_triangle[d] * patterns[base + d];\n  c += q_triangle[params.dim + d] * categories[base + d];\n  t += q_triangle[2u * params.dim + d] * templates[base + d];\n}\nphase_scores[row] = (params.alpha * p + params.beta * c + params.gamma * t) * priors[row];"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "language": "tssl",
+  "version": "1.0",
+  "targetBackends": ["wgpu", "webgl2", "d3d12"],
+  "shaders": {
+    "pi_phase_compute": {
+      "stage": "compute",
+      "phase": 0.401,
+      "workgroup": [256, 1, 1],
+      "uniforms": {
+        "phase": "f32",
+        "tick": "u32",
+        "resolution": "u32"
+      },
+      "inputs": {
+        "input_values": { "type": "f32", "access": "read" }
+      },
+      "outputs": {
+        "phase_values": { "type": "f32", "access": "read_write" },
+        "binary_maps": { "type": "u32", "access": "read_write" },
+        "entropy_values": { "type": "f32", "access": "read_write" }
+      },
+      "kernel": "let idx = global_id.x;\nif (idx >= params.resolution) { return; }\nlet phase_offset = f32(idx) / f32(params.resolution);\nlet current_phase = params.phase + phase_offset;\nlet angle = current_phase * 6.283185307179586;\nlet pi_digit = u32(current_phase * 1000.0) % 10u;\nphase_values[idx] = input_values[idx] + sin(angle) * 0.001;\nbinary_maps[idx] = (pi_digit & 1u) | ((u32(params.tick) & 255u) << 8u);\nentropy_values[idx] = abs(sin(angle * 0.5));"
+    },
+    "pi_phase_vertex": {
+      "stage": "vertex",
+      "phase": 0.351,
+      "uniforms": {
+        "phase": "f32"
+      },
+      "kernel": "let angle = params.phase * 6.283185307179586;\nvar pos = in.position;\npos.z = pos.z + sin(angle + pos.x) * 0.05;\nout.position = vec4<f32>(pos, 1.0);\nout.uv = in.uv;\nout.color = vec4<f32>(0.5 + 0.5 * sin(angle), 0.25, 0.75, 1.0);\nout.phase = params.phase;"
+    },
+    "pi_phase_fragment": {
+      "stage": "fragment",
+      "phase": 0.501,
+      "uniforms": {
+        "phase": "f32"
+      },
+      "kernel": "let glow = 0.5 + 0.5 * sin(in.phase * 6.283185307179586);\nreturn vec4<f32>(in.color.rgb * glow, in.color.a);"
+    }
+  }
+}
