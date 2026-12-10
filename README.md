@@ -108,3 +108,50 @@ validated. `market_dependency = false; prediction_authority = false;`
 `dist` files are ESM with explicit `.js` import specifiers; `package.json` currently lacks a
 `"type": "module"` field, so Node reparses with a performance warning. Loading via `file://`
 imports is verified working; adding `"type": "module"` is planned with the next packaging pass.
+---
+
+## Build Your Own KUHUL Compute Driver
+
+KUHUL is a hardware-independent computational runtime. The `@kuhul/ts` package provides phase
+execution, semantic key resolution, typed state accumulation, computational graph representation and
+backend integration infrastructure.
+
+KUHUL does not require a specific GPU vendor, native programming language, operating system or
+compute API.
+
+Developers may integrate their own computational backends using native executables, shared
+libraries, Node.js native addons, WebAssembly modules, local services or remote compute endpoints.
+
+### Driver responsibilities
+
+A compute driver declares its supported operations, numerical formats, kernel representations,
+device capabilities and resource limits. It implements the applicable compute interfaces and returns
+typed results with execution receipts.
+
+Drivers may implement their own memory management, scheduling, kernel optimization, quantization,
+batching and hardware-specific execution strategies.
+
+### Language and execution separation
+
+KUHUL Key Grammar resolves computational expressions independently of the underlying hardware.
+
+TSSL provides lowering for supported kernel representations. SCXQ2 provides binary execution
+infrastructure. PhaseRunner manages phase execution, while StateBridge maintains typed
+computational continuity across folds.
+
+Custom drivers may consume these representations or provide compatible lowering adapters.
+
+### Compatibility and verification
+
+Drivers are not required to implement every KUHUL operation. Unsupported operations must be
+explicitly reported rather than silently approximated.
+
+A driver becomes verified for a particular capability through reproducible acceptance tests against
+reference computations. Verification applies to the tested driver version, backend, operation,
+numerical representation and execution environment.
+
+The KUHUL project maintains computational contracts and reference implementations. Hardware-specific
+integrations may be developed and maintained independently by the community.
+
+**Build the driver your hardware needs. KUHUL provides the language and computational infrastructure
+that connects it to the wider runtime.** See [docs/](docs/) — the compute driver SDK.
