@@ -10,6 +10,7 @@
  */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join as _join } from 'node:path';
+import { createHash } from 'node:crypto';
 const UNRESOLVED = 'UNRESOLVED';
 
 // Pinned node/production table (from the Rule JSONL spec; source of structure — EBNF files remain authoritative)
@@ -106,3 +107,36 @@ export function complete(source, position, symbols, typeContext) {
   const vars = symbols.query({ search: p.prefix?.trim() ?? '' }).filter(s => s.kind === 'variable' || s.kind === 'semantic_key');
   return { position: p.position, phase: p.phase, candidates: candidates.concat(vars.map(v => ({ id: `var:${v.id}`, label: v.id, symbol: v }))), recoverableError: p.recoverable, sourceLocations: candidates.map(() => ({ ...p.position })), deterministic: true };
 }
+
+// ── FCV-02-R1: strict scheme-dispatch resolver repair ────────────────────────
+// Constraints: duplicate_registry=false · duplicate_resolver=false ·
+// implicit_filesystem_fallback=false · implicit_execution=false · automatic_promotion=false
+// Schemes are semantic address spaces: no filesystem probing outside the registered
+// binding for each scheme. Unknown schemes resolve UNRESOLVED — never a fallback.
+
+const SCHEME_BINDINGS = {
+  'grammar':   { source: 'C:/Users/canna/.knumatic/grammar/gbnf/intent-fixture-v1.gbnf', bindingSource: 'models.ps1 -Grammar route (existing binding — KG-ACCEPTANCE-01)' },
+  'pattern':   { source: 'C:/Users/canna/.GML/aiml/generated/managed-operation-candidates.aiml', bindingSource: 'normalized registry identity (kg-native-01)' },
+  'relation':  { source: 'C:/Users/canna/.knumatic/grammar/gpu-kernel.gml', bindingSource: 'gpu-kernel graph edges (GML-SCXQ2-01)' },
+  'operation': { source: 'C:/Users/canna/.GML/inventory/managed-operation-normalized.json', bindingSource: 'canonical_key registry (CFPC-MANAGED-OPERATION-BINDING)' },
+};
+
+export function resolveFirstClassValue(ref, declaredKind, declaredDigest) {
+  const m = ref.match(/^([a-z]+):\/\/(.+)$/);
+  if (!m) return { status: UNRESOLVED, ref, note: 'unregistered scheme — no filesystem probing' };
+  const [, scheme, identity] = m;
+  const binding = SCHEME_BINDINGS[scheme];
+  if (!binding) return { status: UNRESOLVED, ref, note: `scheme '${scheme}' is not registered — reject without source access (implicit_filesystem_fallback = false)` };
+  if (scheme === 'operation') {
+    const registry = JSON.parse(readFileSync(binding.source, 'utf8'));
+    const op = registry.operations.find(o => o.canonical_key === (identity.startsWith('⟁DRIVER:') ? identity : '⟁DRIVER:' + identity));
+    if (!op) return { status: UNRESOLVED, ref, note: 'canonical key not found in authoritative inventory (no alternate-source guessing)' };
+    return { status: 'RESOLVED', kind: 'operation', ref, identity: `⟁DRIVER:${identity}`, digest: 'sha256:' + op.binary_digest ?? '', authority: op.authority ?? 'NONE', executable: op.executable ?? false, provenance: op, source: binding };
+  }
+  const bytes = readFileSync(binding.source);
+  const d2 = 'sha256:' + createHash('sha256').update(bytes).digest('hex');
+  if (declaredKind && declaredKind !== scheme) return { status: 'TYPE_MISMATCH', ref, declaredKind, resolvedKind: scheme };
+  if (declaredDigest && declaredDigest !== d2) return { status: 'DIGEST_MISMATCH', ref, declaredDigest, actual: d2 };
+  return { status: 'RESOLVED', kind: scheme, ref, digest: d2, bytes: bytes.length, authority: 'reference_only', executable: false, source: binding };
+}
+
