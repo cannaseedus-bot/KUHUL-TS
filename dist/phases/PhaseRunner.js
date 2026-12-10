@@ -12,9 +12,9 @@
  *   5. Pop (Return values)
  *   6. Xul (Termination)
  */
-import { SekPhase } from './Sek';
-import { PopPhase } from './Pop';
-import { WoPhase } from './Wo';
+import { SekPhase } from './Sek.js';
+import { PopPhase } from './Pop.js';
+import { WoPhase } from './Wo.js';
 export class PhaseRunner {
     phases = new Map();
     executionOrder = [];

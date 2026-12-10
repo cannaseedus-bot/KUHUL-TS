@@ -4,15 +4,15 @@
  * Export all phases and runtime components
  */
 // Phase modules
-export { SekPhase } from './Sek';
-export { PopPhase } from './Pop';
-export { WoPhase } from './Wo';
-export { ChenPhase } from './Chen';
-export { YaxPhase } from './Yax';
-export { XulPhase } from './Xul';
+export { SekPhase } from './Sek.js';
+export { PopPhase } from './Pop.js';
+export { WoPhase } from './Wo.js';
+export { ChenPhase } from './Chen.js';
+export { YaxPhase } from './Yax.js';
+export { XulPhase } from './Xul.js';
 // Phase runner & state bridge
-export { PhaseRunner } from './PhaseRunner';
-export { StateBridge } from './StateBridge';
+export { PhaseRunner } from './PhaseRunner.js';
+export { StateBridge } from './StateBridge.js';
 // Phase registry
 export class PhaseRegistry {
     static instance;

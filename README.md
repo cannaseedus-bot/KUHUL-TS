@@ -1,466 +1,110 @@
-# 🏛️ KUHUL TypeScript (KUHUL-TS)
+# @kuhul/ts — KUHUL π runtime for TypeScript
 
-**A domain-agnostic semantic graph runtime with TypeScript syntax**
+**Deterministic phase execution, fold-to-fold typed state, a 256-opcode virtual machine, and multi-backend compute (CPU / D3D11 / WebGL2 / WebGPU / OpenCL / Hybrid).**
 
-<img src="https://github.com/cannaseedus-bot/KUHUL-TS/blob/main/logo.svg" style="width:450px;position:auto">
+[![npm](https://img.shields.io/npm/v/@kuhul/ts.svg)](https://www.npmjs.com/package/@kuhul/ts)
 
-[![npm](https://img.shields.io/npm/v/@kuhul/ts.svg)](https://www.npmjs.com/package/@kuhul/ts) [![License](https://img.shields.io/npm/l/@kuhul/ts.svg)](LICENSE)
+`@kuhul/ts` is the **computational chassis** of the KUHUL stack. It executes KUHUL's six phases
+(Pop · Wo · Yax · Sek · Ch'en · Xul) in pinned algebraic order, hands typed state between folds
+through a hash-chained StateBridge, and lowers admitted operations to SCXQ2 IR across hardware
+backends. It does **not** define the language that drives it — the language contracts (Rule JSONL
+parser/compiler/generator EBNFs) and the Bot pipeline live in the
+[KNUMATIC repository](https://github.com/cannaseedus-bot/KNUMATIC).
 
----
-https://www.npmjs.com/package/@kuhul/ts
----
-
-## 🎯 The Critical Insight
-
-> **Can the runtime exist before AI?**
-> 
-> **Answer: YES**
-
-KUHUL Kernel v1.0 answers only four questions:
-
-```
-1. What Fold is active?
-2. Which Nodes belong to that Fold?
-3. How is the Graph transformed?
-4. Which Fold is legal next?
-```
-
-**Everything else is installed via plugins.**
-
----
-
-## 🏛️ Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  K'UHUL Kernel v1.0 (Domain-Agnostic)                       │
-│  • Folds: Pop, Wo, Sek, Chen, Xul                           │
-│  • Nodes: Active transformations                            │
-│  • XCFE: Transition engine                                  │
-│  • Graphs: Data structure                                   │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Graph IR (Serialization Layer)                             │
-│  • SCXQ2 → Backend compilation                              │
-│  • JSON  → Interchange, debugging                           │
-│  • DOT   → Visualization (Graphviz)                         │
-│  • LLVM  → Further compilation                              │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Plugins (Capability-Specific)                              │
-│  • TransformerPlugin - Self-attention                       │
-│  • LoRAPlugin - Low-rank adaptation                         │
-│  • MoEPlugin - Mixture of experts                           │
-│  • PhysicsPlugin - N-body simulation                        │
-│  • SVGPlugin - Vector graphics                              │
-│  • DatabasePlugin - Data persistence                        │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🚀 Quick Start
-
-### Installation
+## Quick start
 
 ```bash
-npm install @kuhul/ts
+npm install       # deps: chalk, commander
+npm test          # kernel + phase tests
+npm run example   # kernel example
 ```
 
-### Basic Usage
+## What the package contains
 
-```typescript
-import { KuhulKernel, createNode } from '@kuhul/ts';
+| Component | Module | Purpose |
+|---|---|---|
+| Phase system | `dist/phases/` | KUHUL π phases as monadic computations: Pop, Wo, Yax, Sek, Ch'en, Xul (each with enter/execute/exit) |
+| PhaseRunner | `dist/phases/PhaseRunner.js` | Deterministic glyph sequencer — execution order pinned algebraically: SEK → Wo → Ch'en → Yax → Pop → Xul. `executeGlyph(glyph, args)`, `executeSequence(GlyphCall[])`, hash chain + frame stats |
+| PhaseRegistry | `dist/phases/index.js` | Singleton registration — the binding point for semantic keys that dispatch to glyphs |
+| StateBridge | `dist/phases/StateBridge.js` | **Fold N → N+1 state handoff**: τ-binding persistence (`Map<string, any[]>`), hash-chain continuity verification, artifact `sealHash` verification, world snapshots, `replayFromFold` / `getWorldAtFold` / `exportState` / `importState` |
+| Ch'en (collapse) | `dist/phases/Chen.js` | Collapses computation into a sealed `FoldArtifact { foldId, timestamp, stateHash, previousHash, deltas[], τSnapshot, worldSnapshot, sealHash }` and emits `StateDelta[]` |
+| Kernel / GraphIR | `dist/kernel`, `dist/graph_ir` | Kernel execution model and graph intermediate representation |
+| SCXQ2 IR + VM | `dist/scxq2`, [OPCODES.md](OPCODES.md) | 256-opcode instruction set (control, stack, arithmetic, tensor, geometric, memory, compare, glyphs, cognitive, quantum, storage/compression) compiled to WGSL / HLSL / OpenCL / GLSL / WASM |
+| Compute lanes | `dist/compute/` | D3D11, WebGL2, WebGPU, OpenCL, vector shaders, HybridComputeBridge, BinaryLane |
+| **Key Grammar Engine** | `dist/key-grammar/index.js` | The language/semantic-resolution layer over the chassis (see below) |
 
-// Create kernel
-const kernel = new KuhulKernel({
-  deterministic: true,
-  replayEnabled: true,
-  maxCycles: 10
-});
+> π never knows about GPU APIs. π produces SCXQ2 IR only; backend compilers lower it per lane.
 
-// Run cycles
-const graph = await kernel.run(3);
-
-console.log(graph);
-// { name: 'HashedGraph', nodes: [...], edges: [...] }
-```
-
-### With Transformer Plugin
-
-```typescript
-import { KuhulKernel } from '@kuhul/ts';
-import { createTransformerPlugin } from '@kuhul/ts/plugins';
-
-const kernel = new KuhulKernel();
-
-// Install transformer capability
-kernel.installPlugin(createTransformerPlugin());
-
-// Run transformer inference
-const graph = await kernel.run(1);
-
-// Graph now contains:
-// - Q/K/V projections
-// - Attention computation
-// - Softmax, residual, layer norm
-```
-
-### With Multiple Plugins
-
-```typescript
-import { createTransformerPlugin } from '@kuhul/ts/plugins';
-import { createLoRAPlugin } from '@kuhul/ts/plugins';
-import { createMoEPlugin } from '@kuhul/ts/plugins';
-
-const kernel = new KuhulKernel();
-
-// Install multiple capabilities
-kernel.installPlugin(createTransformerPlugin());
-kernel.installPlugin(createLoRAPlugin());
-kernel.installPlugin(createMoEPlugin());
-
-// Run MoE architecture with LoRA adaptation
-const graph = await kernel.run(3);
-```
-
----
-
-## 📐 Key Concepts
-
-### Folds (Semantic State Containers)
-
-```typescript
-// 5 semantic folds
-const folds = ['Pop', 'Wo', 'Sek', 'Chen', 'Xul'];
-
-// Each fold holds nodes
-// Pop   → Load/Input
-// Wo    → Store/Build structures
-// Sek   → Execute/Compute
-// Chen  → Collapse/Emit
-// Xul   → Terminate/Store
-```
-
-### Nodes (Active Transformations)
-
-```typescript
-import { createNode } from '@kuhul/ts';
-
-// Create a custom node
-const myNode = createNode('my_transform', (graph) => {
-  return {
-    ...graph,
-    name: 'TransformedGraph',
-    nodes: [...graph.nodes, 'my_data']
-  };
-});
-```
-
-### XCFE (Transition Engine)
-
-```typescript
-// Deterministic transitions
-Pop → Wo → Sek → Chen → Xul → Pop → ...
-
-// Kernel manages transitions
-// No manual fold switching needed
-```
-
-### Graphs (Data Structure)
-
-```typescript
-interface Graph {
-  name: string;
-  nodes: string[];
-  edges: Array<[string, string]>;
-  data?: Map<string, any>;
-}
-
-// Flows through folds
-// Transformed by nodes
-// Serialized via Graph IR
-```
-
----
-
-## 🔌 Plugin System
-
-### Capability-Specific Plugins
-
-The kernel is domain-agnostic. Plugins add domain knowledge:
-
-```typescript
-// Transformer Plugin
-import { createTransformerPlugin } from '@kuhul/ts/plugins';
-
-kernel.installPlugin(createTransformerPlugin());
-// Adds: Q/K/V projections, attention, softmax, residual, layer norm
-
-// LoRA Plugin
-import { createLoRAPlugin } from '@kuhul/ts/plugins';
-
-kernel.installPlugin(createLoRAPlugin());
-// Adds: LoRA A/B matrices, adaptation
-
-// Physics Plugin
-import { createPhysicsPlugin } from '@kuhul/ts/plugins';
-
-kernel.installPlugin(createPhysicsPlugin());
-// Adds: Bodies, fields, forces, collisions
-```
-
-### Custom Plugins
-
-```typescript
-import { createPlugin, createNode } from '@kuhul/ts';
-
-const myPlugin = createPlugin('MyPlugin', new Map([
-  ['Wo', [
-    createNode('my_setup', (g) => {
-      // Custom transformation
-      return { ...g, nodes: [...g.nodes, 'my_data'] };
-    })
-  ]],
-  ['Sek', [
-    createNode('my_compute', (g) => {
-      // Custom computation
-      return { ...g, edges: [...g.edges, ['a', 'b']] };
-    })
-  ]]
-]));
-
-kernel.installPlugin(myPlugin);
-```
-
----
-
-## 📊 Graph IR (Serialization Layer)
-
-The kernel produces Graphs. Graph IR serializes them to multiple formats:
-
-```typescript
-import { graphToGraphIR, GraphIRCompiler } from '@kuhul/ts/graph-ir';
-
-// Convert kernel graph to Graph IR
-const graphIR = graphToGraphIR(graph, cycleCount);
-
-// Compile to multiple formats
-const compiler = new GraphIRCompiler();
-
-// SCXQ2 (backend compilation)
-const scxq2 = compiler.compile(graphIR, 'SCXQ2');
-
-// JSON (interchange, debugging)
-const json = compiler.compile(graphIR, 'JSON');
-
-// DOT (Graphviz visualization)
-const dot = compiler.compile(graphIR, 'DOT');
-
-// LLVM (further compilation)
-const llvm = compiler.compile(graphIR, 'LLVM');
-```
-
-### Example: JSON Output
-
-```json
-{
-  "name": "graph_ir_cycle_1",
-  "version": "1.0.0",
-  "nodes": [
-    {
-      "id": "node_0",
-      "type": "generic",
-      "attributes": {"original_name": "root"},
-      "inputs": [],
-      "outputs": []
-    },
-    {
-      "id": "node_8",
-      "type": "attention",
-      "attributes": {"original_name": "QKAttentionGraph"},
-      "inputs": ["q_proj", "k_proj"],
-      "outputs": ["attn_probs"]
-    }
-  ],
-  "edges": [
-    {"source": "q_proj", "target": "k_proj", "type": "data"}
-  ]
-}
-```
-
----
-
-## 🏗️ Project Structure
+## Fold lifecycle — how state actually moves
 
 ```
-my-kuhul-app/
-├── src/
-│   ├── main.ts              # Entry point
-│   ├── kernel.ts            # Kernel setup
-│   ├── plugins/             # Custom plugins
-│   │   ├── transformer.ts
-│   │   └── custom.ts
-│   └── graph_ir/            # Graph IR configs
-├── dist/
-│   ├── bundle.js            # Compiled output
-│   ├── graph_ir.json        # Graph IR JSON
-│   └── graph_ir.dot         # Graphviz visualization
-├── package.json
-└── kuhul.config.json        # Configuration
+Fold N
+  [Sek]    operations run on ctx.π / ctx.τ / ctx.world
+  [Ch'en]  collapse → FoldArtifact {
+             foldId, timestamp, stateHash, previousHash, deltas[], τSnapshot, worldSnapshot, sealHash }
+           sealHash = ctx.hashState({ ...artifact fields..., sealHash: undefined })
+  [StateBridge.transferState(artifact, ctx)]
+           verifies artifact hash + chain continuity
+           restores τSnapshot into next ctx.τ, appends to τPersistence history
+           pushes stateHash onto the hash chain
+Fold N+1
+  [Wo]     continues with the transferred typed state
 ```
 
-### Configuration
+State is hash-chained and replayable: `replayFromFold(n)` restores world + τ at fold n with the
+chain truncated to that point; `exportState()/importState()` round-trips the bridge to cold storage.
 
-```json
-{
-  "kernel": {
-    "deterministic": true,
-    "replayEnabled": true,
-    "maxCycles": 100
-  },
-  "plugins": [
-    "transformer",
-    "lora",
-    "moe"
-  ],
-  "graphIR": {
-    "formats": ["SCXQ2", "JSON", "DOT"],
-    "outputDir": "./dist"
-  }
-}
+## Key Grammar Engine (new)
+
+The language/semantic-resolution layer that connects **keyed rules** to this compute chassis —
+replacing ELIZA's string memory with typed accumulators over the StateBridge.
+
+```js
+import { KeyGrammarAccumulator, SemanticKeyRegistry } from '@kuhul/ts/key-grammar/index.js';
+
+const acc = new KeyGrammarAccumulator({});
+const r = await acc.accumulate('accumulate', [1, 2, 3, 4], 'add', 0);
+// r.result                → [1, 3, 6, 10]      typed intermediate states (never stringified)
+// r.result_type           → 'array<number>'
+// r.subsequent_reduction  → 20                 Reduce add 0 folded over the accumulated states
+// r.string_coercion       → false
+
+acc.restore('accumulate');                          // as_is: addressable recall across folds
+await acc.verifyReplayEquivalence('accumulate');    // export/import round-trip + replay equivalence
 ```
 
----
+Relation primitives drive classification composition:
 
-## 🎓 The Linux Analogy
+- `as_is` — evidence consumed with provenance retained (never re-derived)
+- `is_a` — transitive classification; missing coverage resolves **UNRESOLVED** (never false/zero)
+- `a_b` — measured pair edges (`player a_b opponent_resource`, `teammate a_b efficiency_delta`)
 
-### Linux Kernel
+Classification projections (e.g. HERO-PROFILE) compose these semantics above the WINNER-style
+evidence graph; downstream consumers (Underdog, Crazy Meter, GameSim) remain research-only until
+validated. `market_dependency = false; prediction_authority = false;`
 
-```
-Linux Kernel:
-  • Processes, Memory, Files, Scheduling
-  
-Does NOT know:
-  ✗ Photoshop
-  ✗ Blender
-  ✗ Chrome
+## Relationship to the rest of KUHUL
 
-Applications install on top.
-```
+- **Rule JSONL / JSONML** (Match · Context · Control · Transform · Knowledge layers; parser,
+  compiler, generator EBNFs) — defined and CI-verified in the KNUMATIC repo; `@kuhul/ts` consumes
+  the contracts and must not develop a conflicting copy (digest-pinned distribution intended).
+- **KUHUL Daemon Bot / Micronaut workbench** — public clients. The Daemon stays the communication
+  pipeline: `resolve_mode → KeyGrammar.resolve → verify_authority → PhaseRunner.execute → verify → receipt`.
+  Models and agents are clients, not runtimes.
+- **Workspace pipeline** — `temp/workspace` is the development tree; GitHub is the sync boundary;
+  the main installation consumes validated revisions via fetch / fast-forward / reviewed rebase.
 
-### K'UHUL Kernel
+## Status
 
-```
-K'UHUL Kernel:
-  • Folds, Nodes, XCFE, Graphs
-  
-Does NOT know:
-  ✗ Transformers
-  ✗ LoRA
-  ✗ MoE
-  ✗ Physics
-  ✗ SVG
+- PhaseRunner, StateBridge (τ-persistence, replay, hash chains), Ch'en fold artifacts: implemented;
+  Key Grammar accumulator acceptance (`accumulate → [1,3,6,10] → 20`, no coercion, replay-equivalent) executed.
+- Compute lanes: implemented;hardware-execution readiness per lane is not yet verified.
+- 256-opcode space: specified in OPCODES.md; per-opcode implementation completeness is not asserted.
+- Knowledge-collection runtime bindings and hosted CI/CL distribution: open gates, tracked in the
+  KNUMATIC receipts ledger.
 
-Plugins install on top.
-```
+## ESM note
 
----
-
-## 📚 Documentation
-
-- **[KERNEL_V1_FINAL.md](./KERNEL_V1_FINAL.md)** - Complete v1.0 specification
-- **[KERNEL_ARCHITECTURE.md](./KERNEL_ARCHITECTURE.md)** - Kernel design
-- **[GRAPH_IR.md](./graph_ir/README.md)** - Graph IR serialization
-- **[PLUGINS.md](./plugins/README.md)** - Plugin development guide
-- **[OPCODES.md](./OPCODES.md)** - SCXQ2 opcode reference
-
----
-
-## 🔮 Roadmap
-
-### Phase 1: Kernel v1.0 ✅ Complete
-
-- [x] Domain-agnostic kernel
-- [x] Folds, Nodes, XCFE, Graphs
-- [x] Plugin system
-- [x] Graph IR layer
-- [x] Multiple serializers (SCXQ2, JSON, DOT, LLVM)
-
-### Phase 2: Plugins (In Progress)
-
-- [x] TransformerPlugin
-- [x] LoRAPlugin
-- [x] MoEPlugin
-- [x] PhysicsPlugin
-- [ ] SVGPlugin
-- [ ] DatabasePlugin
-- [ ] NetworkingPlugin
-
-### Phase 3: Production
-
-- [ ] VS Code extension
-- [ ] CLI tools
-- [ ] Performance benchmarks
-- [ ] Example applications
-- [ ] Documentation website
-
----
-
-## 🤝 Contributing
-
-### Building a Plugin
-
-```typescript
-import { createPlugin, createNode } from '@kuhul/ts';
-
-export function createMyPlugin() {
-  return createPlugin('MyPlugin', new Map([
-    ['Wo', [
-      createNode('my_setup', (g) => {
-        // Your transformation
-        return g;
-      })
-    ]],
-    ['Sek', [
-      createNode('my_compute', (g) => {
-        // Your computation
-        return g;
-      })
-    ]]
-  ]));
-}
-```
-
-### Adding a Serializer
-
-```typescript
-import { GraphIRSerializer, GraphIRModule } from '@kuhul/ts/graph-ir';
-
-export class MySerializer implements GraphIRSerializer {
-  readonly name = 'MyFormat';
-  
-  serialize(module: GraphIRModule): string {
-    // Your serialization logic
-    return '...';
-  }
-}
-```
-
----
-
-## 📜 License
-
-MIT
-
----
-
-## 🏛️ The Specification
-
-> **The K'UHUL Kernel is domain-agnostic. It defines semantic folds, node execution, graph transformation, and deterministic fold transitions. Domain knowledge is never embedded in the kernel; it is introduced exclusively through plugins that register nodes within one or more folds. The Graph IR layer provides serialization independence, allowing the kernel to output multiple formats (SCXQ2, JSON, DOT, LLVM) without modification.**
-
----
-
-**K'UHUL Kernel v1.0** - The runtime exists before AI. Everything else is installed.
+`dist` files are ESM with explicit `.js` import specifiers; `package.json` currently lacks a
+`"type": "module"` field, so Node reparses with a performance warning. Loading via `file://`
+imports is verified working; adding `"type": "module"` is planned with the next packaging pass.
